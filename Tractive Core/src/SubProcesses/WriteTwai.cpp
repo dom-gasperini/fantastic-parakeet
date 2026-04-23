@@ -14,8 +14,8 @@
 #include "rtc.h"
 #include "rtc_clk_common.h"
 #include <Arduino.h>
-#include "TwaiData.h"
-#include "ExecutiveData.h"
+#include "Data/TwaiData.h"
+#include "Data/ExecutiveData.h"
 
 /*
 ===============================================================================================

@@ -25,10 +25,10 @@
 #include <WiFi.h>
 #include <esp_wifi.h>
 
-#include "GpioData.h"
-#include "TwaiData.h"
-#include "ExecutiveData.h"
-#include <DataLogger.h>
+#include "Data/GpioData.h"
+#include "Data/TwaiData.h"
+#include "Data/ExecutiveData.h"
+#include <Data/DataLogger.h>
 
 #include <pin_config.h>
 
@@ -206,7 +206,7 @@ void setup()
     Serial.printf("\twifi init [ success ]\n");
 
     // set custom mac address
-    const uint8_t tractiveAddress[6] = {0xC4, 0xDE, 0xE2, 0xC0, 0x75, 0x80};
+    const uint8_t tractiveAddress[6] = ESP_NOW_TRACTIVE_ADDRESS;
     if (esp_wifi_set_mac(WIFI_IF_STA, tractiveAddress) == ESP_OK) {
       Serial.printf("\twifi set mac [ success ]\n");
     

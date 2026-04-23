@@ -1,7 +1,7 @@
 /**
  *
  */
-#include "GpioData.h"
+#include "Data/GpioData.h"
 
 GpioData *ProcessWheelSpeed(GpioData *gpioData)
 {

@@ -11,7 +11,7 @@
 */
 #include <Arduino.h>
 #include <pin_config.h>
-#include "GpioData.h"
+#include "Data/GpioData.h"
 
 /*
 ===============================================================================================
