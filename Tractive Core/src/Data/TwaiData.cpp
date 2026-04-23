@@ -21,7 +21,7 @@ TwaiData::TwaiData()
 {
     // init default values
     rinehartRelayWord = 0;
-    rinehardTractiveWord = 0;
+    rinehartTractiveWord = 0;
     rinehartBusVoltage = 0;
     bmsPackCurrent = 0;
     bmsBusVoltage = 0;
@@ -40,10 +40,10 @@ void TwaiData::setRinehartRelayWord(uint16_t value)
     rinehartRelayWord = value;
 }
 
-void TwaiData::setRinehardTractiveWord(uint16_t value)
+void TwaiData::setRinehartTractiveWord(uint16_t value)
 {
     std::lock_guard<std::mutex> lock(mutex);
-    rinehardTractiveWord = value;
+    rinehartTractiveWord = value;
 }
 
 void TwaiData::setRinehartBusVoltage(uint16_t value)
@@ -77,10 +77,10 @@ uint16_t TwaiData::getRinehartRelayWord() const
     return rinehartRelayWord;
 }
 
-uint16_t TwaiData::getRinehardTractiveWord() const
+uint16_t TwaiData::getRinehartTractiveWord() const
 {
     std::lock_guard<std::mutex> lock(mutex);
-    return rinehardTractiveWord;
+    return rinehartTractiveWord;
 }
 
 uint16_t TwaiData::getRinehartBusVoltage() const

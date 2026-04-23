@@ -10,7 +10,7 @@ private:
     mutable std::mutex mutex;
 
     uint16_t rinehartRelayWord;
-    uint16_t rinehardTractiveWord;
+    uint16_t rinehartTractiveWord;
     uint16_t rinehartBusVoltage;
     int16_t bmsPackCurrent;
     uint16_t bmsBusVoltage;
@@ -22,7 +22,7 @@ public:
 
     // Setters
     void setRinehartRelayWord(uint16_t value);
-    void setRinehardTractiveWord(uint16_t value);
+    void setRinehartTractiveWord(uint16_t value);
     void setRinehartBusVoltage(uint16_t value);
     void setBmsPackCurrent(int16_t value);
     void setBmsBusVoltage(uint16_t value);
@@ -30,7 +30,7 @@ public:
 
     // Getters
     uint16_t getRinehartRelayWord() const;
-    uint16_t getRinehardTractiveWord() const;
+    uint16_t getRinehartTractiveWord() const;
     uint16_t getRinehartBusVoltage() const;
     int16_t getBmsPackCurrent() const;
     uint16_t getBmsBusVoltage() const;

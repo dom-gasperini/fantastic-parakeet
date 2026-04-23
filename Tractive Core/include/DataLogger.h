@@ -7,6 +7,81 @@
 #include <GpioData.h>
 #include <TwaiData.h>
 
+typedef struct ExecutiveSnapshotType
+{
+    ExecutiveData::SystemStateType systemState;
+    uint8_t previousSystemState;
+    bool readyToDrive;
+    bool enableInverter;
+    uint8_t driveDirection;
+    ExecutiveData::DriveModeType driveMode;
+    uint16_t torqueCommand;
+    bool enableVicore;
+    float velocity;
+    float coastRegen;
+    float brakeRegen;
+} ExecutiveSnapshot;
+
+typedef struct GpioSnapshotType
+{
+    // Faults
+    bool imdFault;
+    bool bmsFault;
+    bool vicoreFault;
+
+    // Cooling temperatures
+    float coolingTempIn;
+    float coolingTempOut;
+
+    // Front wheels
+    float frontWheelsSpeed;
+    int   frontWheelSpeedCount;
+    int   frontWheelSpeedTime;
+
+    // Back right wheel
+    float brWheelSpeed;
+    int   brWheelSpeedCount;
+    int   brWheelSpeedTime;
+
+    // Back left wheel
+    float blWheelSpeed;
+    int   blWheelSpeedCount;
+    int   blWheelSpeedTime;
+
+    // Inputs
+    int pedal0;
+    int pedal1;
+    int frontBrake;
+    int rearBrake;
+
+    // Outputs
+    bool vicoreEnable;
+    bool brakeLightEnable;
+    bool fansEnable;
+    bool buzzerEnable;
+    bool prechargeCompleteLedEnable;
+} GpioSnapshot;
+
+typedef struct TwaiSnapshotType
+{
+    uint16_t rinehartRelayWord;
+    uint16_t rinehartTractiveWord;
+    uint16_t rinehartBusVoltage;
+    int16_t  bmsPackCurrent;
+    uint16_t bmsBusVoltage;
+    uint8_t  bmsBatteryCharge;
+} TwaiSnapshot;
+
+typedef struct CarDataType
+{
+    ExecutiveSnapshotType executive;
+    GpioSnapshotType gpio;
+    TwaiSnapshotType twai;
+} CarData;
+
+/**
+ * 
+ */
 class DataLogger
 {
 private:
