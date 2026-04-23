@@ -21,7 +21,7 @@
 ===============================================================================================
 */
 
-#define BUZZER_DURATION 2000 // in milliseconds
+#define BUZZER_DURATION 2000 // in milliseconds TOOD: divide by task or system tick to convert to real time
 
 /*
 ===============================================================================================

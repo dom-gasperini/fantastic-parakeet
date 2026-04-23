@@ -24,6 +24,7 @@
 #define PEDAL_MIN 0           // minimum value the pedals can read as
 #define PEDAL_MAX 255         // maximum value a pedal can read as
 #define PEDAL_DEADBAND 15     // ~5% of PEDAL_MAX
+#define PEDAL_ERROR    0.15   // difference between pedal reads that would suggest there is something wrong
 #define MAX_TORQUE 225        // MAX TORQUE RINEHART CAN ACCEPT, DO NOT EXCEED 230!!!
 #define MAX_REVERSE_TORQUE 25 // for limiting speed while in reverse
 
@@ -147,14 +148,14 @@ void CalculateCommandedTorque(ExecutiveData *executiveData, GpioData *gpioData)
  */
 void ProcessAccelerator(GpioData *gpioData, ExecutiveData *executiveData)
 {
+    uint16_t tmpPedal0 = analogReadMilliVolts(PEDAL_0_PIN); //  (0.59V - 2.75V) | values found via testing
+    tmpPedal0 = map(tmpPedal0, 575, 2810, PEDAL_MIN, PEDAL_MAX);
+    gpioData->setPedal0(tmpPedal0);
+
     // read pedals
     uint16_t tmpPedal1 = analogReadMilliVolts(PEDAL_1_PIN);
     tmpPedal1 = map(tmpPedal1, 290, 1425, PEDAL_MIN, PEDAL_MAX); // (0.29V - 1.379V) | values found via testing
     gpioData->setPedal1(tmpPedal1);
-
-    uint16_t tmpPedal0 = analogReadMilliVolts(PEDAL_0_PIN); //  (0.59V - 2.75V) | values found via testing
-    tmpPedal0 = map(tmpPedal0, 575, 2810, PEDAL_MIN, PEDAL_MAX);
-    gpioData->setPedal0(tmpPedal0);
 
     // calculate commanded torque
     CalculateCommandedTorque(executiveData, gpioData);

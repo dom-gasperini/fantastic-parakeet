@@ -60,6 +60,8 @@ void ProcessState(ExecutiveData *executiveData, GpioData *gpioData, TwaiData *tw
         {
             executiveData->setSystemState(ExecutiveData::PRECHARGE_ERROR);
         }
+
+        executiveData->setSystemState(ExecutiveData::OPERATING_LOW_VOLTAGE);    // basically a pass through state
         break;
 
     case ExecutiveData::OPERATING_LOW_VOLTAGE:

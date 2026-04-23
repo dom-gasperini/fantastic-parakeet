@@ -62,6 +62,7 @@ void StateControl(ExecutiveData *executiveData, GpioData *gpioData)
 
     case ExecutiveData::OPERATING_HIGH_VOLTAGE:
         gpioData->setVicoreEnable(true);
+        executiveData->setEnableInverter(true);
         break;
 
     case ExecutiveData::OPERATING_FAULT:
@@ -71,6 +72,7 @@ void StateControl(ExecutiveData *executiveData, GpioData *gpioData)
 
     case ExecutiveData::PRECHARGE_ERROR:
         // ensure car cannot drive
+        gpioData->setVicoreEnable(false);
         executiveData->setEnableInverter(false);
         executiveData->setTorqueCommand(0);
         break;

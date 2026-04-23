@@ -42,11 +42,12 @@ void WriteTwaiBus(ExecutiveData *executiveData)
     rinehartMessage.flags = TWAI_MSG_FLAG_NONE;
     rinehartMessage.data_length_code = 8;
 
-    // --- precharge messages --- //
+    // --- precharge message --- //
     twai_message_t prechargeCtrlMessage;
     prechargeCtrlMessage.identifier = RINE_BUS_CONTROL_ADDR;
     prechargeCtrlMessage.flags = TWAI_MSG_FLAG_NONE;
     prechargeCtrlMessage.data_length_code = 8;
+
     // configure messages
     switch (executiveData->getSystemState())
     {
@@ -57,8 +58,8 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         rinehartMessage.data[1] = 0x00;
         rinehartMessage.data[2] = 0x00;                                          // speed command NOT USING
         rinehartMessage.data[3] = 0x00;                                          // speed command NOT USING
-        rinehartMessage.data[4] = (uint8_t)(executiveData->getDriveDirection()); // 1: forward | 0: reverse (we run in reverse!)
-        rinehartMessage.data[5] = (uint8_t)(executiveData->getEnableInverter()); // enable inverter command
+        rinehartMessage.data[4] = executiveData->getDriveDirection();            // 1: forward | 0: reverse (we run in reverse!)
+        rinehartMessage.data[5] = executiveData->getEnableInverter();            // enable inverter command
         rinehartMessage.data[6] = (TWAI_MAX_TORQUE * 10) & 0xFF;                 // this is the max torque value that rinehart will push
         rinehartMessage.data[7] = (TWAI_MAX_TORQUE * 10) >> 8;                   // rinehart expects 10x value spread across 2 bytes
 
@@ -79,8 +80,8 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         rinehartMessage.data[1] = 0x00;
         rinehartMessage.data[2] = 0x00;                                          // speed command NOT USING
         rinehartMessage.data[3] = 0x00;                                          // speed command NOT USING
-        rinehartMessage.data[4] = (uint8_t)(executiveData->getDriveDirection()); // 1: forward | 0: reverse (we run in reverse!)
-        rinehartMessage.data[5] = (uint8_t)(executiveData->getEnableInverter()); // enable inverter command
+        rinehartMessage.data[4] = executiveData->getDriveDirection();            // 1: forward | 0: reverse (we run in reverse!)
+        rinehartMessage.data[5] = executiveData->getEnableInverter();            // enable inverter command
         rinehartMessage.data[6] = (TWAI_MAX_TORQUE * 10) & 0xFF;                 // this is the max torque value that rinehart will push
         rinehartMessage.data[7] = (TWAI_MAX_TORQUE * 10) >> 8;                   // rinehart expects 10x value spread across 2 bytes
 
@@ -94,7 +95,6 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         prechargeCtrlMessage.data[5] = 0x55; // 0x55 means external relay control
         prechargeCtrlMessage.data[6] = 0x00; // N/A
         prechargeCtrlMessage.data[7] = 0x00; // N/A
-
         break;
 
     case ExecutiveData::PRECHARGE_DONE:
@@ -103,8 +103,8 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         rinehartMessage.data[1] = 0x00;
         rinehartMessage.data[2] = 0x00;                                          // speed command NOT USING
         rinehartMessage.data[3] = 0x00;                                          // speed command NOT USING
-        rinehartMessage.data[4] = (uint8_t)(executiveData->getDriveDirection()); // 1: forward | 0: reverse (we run in reverse!)
-        rinehartMessage.data[5] = (uint8_t)(executiveData->getEnableInverter()); // enable inverter command
+        rinehartMessage.data[4] = executiveData->getDriveDirection();            // 1: forward | 0: reverse (we run in reverse!)
+        rinehartMessage.data[5] = executiveData->getEnableInverter();            // enable inverter command
         rinehartMessage.data[6] = (TWAI_MAX_TORQUE * 10) & 0xFF;                 // this is the max torque value that rinehart will push
         rinehartMessage.data[7] = (TWAI_MAX_TORQUE * 10) >> 8;                   // rinehart expects 10x value spread across 2 bytes
 
@@ -118,7 +118,6 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         prechargeCtrlMessage.data[5] = 0x55; // 0x55 means external relay control
         prechargeCtrlMessage.data[6] = 0x00; // N/A
         prechargeCtrlMessage.data[7] = 0x00; // N/A
-
         break;
 
     case ExecutiveData::OPERATING_LOW_VOLTAGE:
@@ -127,8 +126,8 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         rinehartMessage.data[1] = 0x00;
         rinehartMessage.data[2] = 0x00;                                          // speed command NOT USING
         rinehartMessage.data[3] = 0x00;                                          // speed command NOT USING
-        rinehartMessage.data[4] = (uint8_t)(executiveData->getDriveDirection()); // 1: forward | 0: reverse (we run in reverse!)
-        rinehartMessage.data[5] = (uint8_t)(executiveData->getEnableInverter()); // enable inverter command
+        rinehartMessage.data[4] = executiveData->getDriveDirection();            // 1: forward | 0: reverse (we run in reverse!)
+        rinehartMessage.data[5] = executiveData->getEnableInverter();            // enable inverter command
         rinehartMessage.data[6] = (TWAI_MAX_TORQUE * 10) & 0xFF;                 // this is the max torque value that rinehart will push
         rinehartMessage.data[7] = (TWAI_MAX_TORQUE * 10) >> 8;                   // rinehart expects 10x value spread across 2 bytes
 
@@ -150,8 +149,8 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         rinehartMessage.data[1] = executiveData->getTorqueCommand() >> 8;
         rinehartMessage.data[2] = 0x00;                                          // speed command NOT USING
         rinehartMessage.data[3] = 0x00;                                          // speed command NOT USING
-        rinehartMessage.data[4] = (uint8_t)(executiveData->getDriveDirection()); // 1: forward | 0: reverse (we run in reverse!)
-        rinehartMessage.data[5] = (uint8_t)(executiveData->getEnableInverter()); // enable inverter command
+        rinehartMessage.data[4] = executiveData->getDriveDirection();            // 1: forward | 0: reverse (we run in reverse!)
+        rinehartMessage.data[5] = executiveData->getEnableInverter();            // enable inverter command
         rinehartMessage.data[6] = (TWAI_MAX_TORQUE * 10) & 0xFF;                 // this is the max torque value that rinehart will push
         rinehartMessage.data[7] = (TWAI_MAX_TORQUE * 10) >> 8;                   // rinehart expects 10x value spread across 2 bytes
 
@@ -173,8 +172,8 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         rinehartMessage.data[1] = 0x00;
         rinehartMessage.data[2] = 0x00;                                          // speed command NOT USING
         rinehartMessage.data[3] = 0x00;                                          // speed command NOT USING
-        rinehartMessage.data[4] = (uint8_t)(executiveData->getDriveDirection()); // 1: forward | 0: reverse (we run in reverse!)
-        rinehartMessage.data[5] = (uint8_t)(executiveData->getEnableInverter()); // enable inverter command
+        rinehartMessage.data[4] = executiveData->getDriveDirection();            // 1: forward | 0: reverse (we run in reverse!)
+        rinehartMessage.data[5] = executiveData->getEnableInverter();            // enable inverter command
         rinehartMessage.data[6] = (TWAI_MAX_TORQUE * 10) & 0xFF;                 // this is the max torque value that rinehart will push
         rinehartMessage.data[7] = (TWAI_MAX_TORQUE * 10) >> 8;                   // rinehart expects 10x value spread across 2 bytes
 
@@ -187,7 +186,6 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         prechargeCtrlMessage.data[5] = 0x55; // 0x55 means external relay control
         prechargeCtrlMessage.data[6] = 0x00; // N/A
         prechargeCtrlMessage.data[7] = 0x00; // N/A
-
         break;
 
     case ExecutiveData::PRECHARGE_ERROR:
@@ -196,8 +194,8 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         rinehartMessage.data[1] = 0x00;
         rinehartMessage.data[2] = 0x00;                                          // speed command NOT USING
         rinehartMessage.data[3] = 0x00;                                          // speed command NOT USING
-        rinehartMessage.data[4] = (uint8_t)(executiveData->getDriveDirection()); // 1: forward | 0: reverse (we run in reverse!)
-        rinehartMessage.data[5] = (uint8_t)(executiveData->getEnableInverter()); // enable inverter command
+        rinehartMessage.data[4] = executiveData->getDriveDirection();            // 1: forward | 0: reverse (we run in reverse!)
+        rinehartMessage.data[5] = executiveData->getEnableInverter();            // enable inverter command
         rinehartMessage.data[6] = (TWAI_MAX_TORQUE * 10) & 0xFF;                 // this is the max torque value that rinehart will push
         rinehartMessage.data[7] = (TWAI_MAX_TORQUE * 10) >> 8;                   // rinehart expects 10x value spread across 2 bytes
 
@@ -213,7 +211,7 @@ void WriteTwaiBus(ExecutiveData *executiveData)
         break;
 
     default:
-        // Handle unexpected state
+        // TODO: do something productive here
         break;
     }
 
