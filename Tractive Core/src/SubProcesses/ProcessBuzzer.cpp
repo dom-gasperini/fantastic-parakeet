@@ -12,8 +12,8 @@
 
 #include <Arduino.h>
 #include <pin_config.h>
-#include "GpioData.h"
-#include "ExecutiveData.h"
+#include "Data/GpioData.h"
+#include "Data/ExecutiveData.h"
 
 /*
 ===============================================================================================
@@ -21,7 +21,7 @@
 ===============================================================================================
 */
 
-#define BUZZER_DURATION 2000 // in milliseconds
+#define BUZZER_DURATION 2000 // in milliseconds TOOD: divide by task or system tick to convert to real time
 
 /*
 ===============================================================================================

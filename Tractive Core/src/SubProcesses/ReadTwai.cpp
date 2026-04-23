@@ -14,7 +14,7 @@
 #include "rtc.h"
 #include "rtc_clk_common.h"
 #include <Arduino.h>
-#include "TwaiData.h"
+#include "Data/TwaiData.h"
 
 /*
 ===============================================================================================
@@ -22,10 +22,10 @@
 ===============================================================================================
 */
 
-#define TWAI_BLOCK_DELAY 0        // time to block to complete function call in FreeRTOS ticks
-#define RINE_VOLT_INFO_ADDR 0x0A7 // get rinehart electrical information
-#define BMS_GEN_DATA_ADDR 0x6B0   // important BMS data
-#define BMS_CELL_DATA_ADDR 0x6B2  // cell data
+#define TWAI_BLOCK_DELAY    0       // time to block to complete function call in FreeRTOS ticks
+#define RINE_VOLT_INFO_ADDR 0x0A7   // get rinehart electrical information
+#define BMS_GEN_DATA_ADDR   0x6B0   // important BMS data
+#define BMS_CELL_DATA_ADDR  0x6B2   // cell data
 
 /**
  *

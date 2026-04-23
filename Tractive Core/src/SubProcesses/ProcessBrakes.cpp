@@ -11,7 +11,7 @@
 */
 #include <Arduino.h>
 #include <pin_config.h>
-#include "GpioData.h"
+#include "Data/GpioData.h"
 
 /*
 ===============================================================================================
@@ -21,7 +21,7 @@
 
 #define PEDAL_MIN 0              // minimum value the pedals can read as
 #define PEDAL_MAX 255            // maximum value a pedal can read as
-#define BRAKE_LIGHT_THRESHOLD 50 // the threshold that must be crossed for the brake to be considered active
+#define BRAKE_LIGHT_THRESHOLD 50 // the threshold that must be crossed for the brake to be considered active, on a scale of PEDAL_MIN to PEDAL_MAX
 
 /**
  *

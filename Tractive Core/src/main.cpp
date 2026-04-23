@@ -21,11 +21,14 @@
 #include "rtc.h"
 #include "rtc_clk_common.h"
 #include "vector"
+#include <esp_now.h>
+#include <WiFi.h>
+#include <esp_wifi.h>
 
-#include "GpioData.h"
-#include "TwaiData.h"
-#include "ExecutiveData.h"
-#include <DataLogger.h>
+#include "Data/GpioData.h"
+#include "Data/TwaiData.h"
+#include "Data/ExecutiveData.h"
+#include <Data/DataLogger.h>
 
 #include <pin_config.h>
 
@@ -40,11 +43,15 @@
 #define SERIAL_BAUD_RATE 9600        // baud rate
 #define I2C_FREQUENCY 100000         // frequency of bus
 
+// esp now
+#define ESP_NOW_TRACTIVE_ADDRESS     {0xC4, 0xDE, 0xE2, 0xC0, 0x75, 0x80}
+#define ESP_NOW_TELEMETRY_ADDRESS    {0xC4, 0xDE, 0xE2, 0xC0, 0x75, 0x81}
+
 // tasks: measured in ticks (RTOS ticks interrupt at 1 kHz)
 #define EXECUTIVE_REFRESH_RATE 2
 #define IO_REFRESH_RATE 2
 #define TWAI_REFRESH_RATE 2
-#define TELEMETRY_REFRESH_RATE 2
+#define TELEMETRY_REFRESH_RATE 20
 #define DEBUG_REFRESH_RATE 1000
 
 #define TASK_STACK_SIZE 20000 // in bytes
@@ -65,6 +72,14 @@ TwaiData *g_twaiData = new TwaiData();
 static const twai_general_config_t can_general_config = TWAI_GENERAL_CONFIG_DEFAULT((gpio_num_t)TWAI_TX_PIN, (gpio_num_t)TWAI_RX_PIN, TWAI_MODE_NORMAL);
 static const twai_timing_config_t can_timing_config = TWAI_TIMING_CONFIG_500KBITS();
 static const twai_filter_config_t can_filter_config = TWAI_FILTER_CONFIG_ACCEPT_ALL();
+
+// esp now
+esp_now_peer_info_t telemetryInfo = {
+  .peer_addr = ESP_NOW_TELEMETRY_ADDRESS,
+  .channel = 1,
+  .ifidx = WIFI_IF_STA,
+  .encrypt = false,
+};
 
 // rtos task handles
 TaskHandle_t xHandleExecutive = NULL;
@@ -101,6 +116,11 @@ void WriteTwaiBus(ExecutiveData *executiveData);
 void ProcessDriveModeButton(ExecutiveData *executiveData);
 GpioData *ProcessWheelSpeed(GpioData *gpioData);
 
+// helpers
+ExecutiveSnapshotType MakeExecutiveSnapshot(ExecutiveData *data);
+GpioSnapshotType MakeGpioSnapshot(GpioData *data);
+TwaiSnapshotType MakeTwaiSnapshot(TwaiData *data);
+
 /*
 ===============================================================================================
                                             setup
@@ -120,7 +140,7 @@ void setup()
   {
     bool ioActive = false;
     bool twaiActive = false;
-    bool i2cActive = false;
+    bool telemetryActive = false;
   };
   setup setup;
 
@@ -178,32 +198,54 @@ void setup()
   setup.ioActive = true;
   // -------------------------------------------------------------------------- //
 
-  // ----------------------- initialize i2c connection ------------------------ //
-  Serial.printf("telemetry:\n");
-  if (Wire.begin(I2C_RX_PIN, I2C_TX_PIN, I2C_FREQUENCY) == true)
-  {
-    Wire.setBufferSize(255);
+  // --------------------- initialize esp-now connection ---------------------- //
+  Serial.printf("\ntelemetry:\n");
 
-    // test for telemetry connection
-    Wire.beginTransmission(TELEMETRY_CORE_I2C_ADDR);
-    if (Wire.endTransmission() == 0)
-    {
-      Serial.printf("\ttelemetry connection [ success ]\n");
-      setup.i2cActive = true;
+  // init wifi and config
+  if (WiFi.mode(WIFI_STA)) {
+    Serial.printf("\twifi init [ success ]\n");
+
+    // set custom mac address
+    const uint8_t tractiveAddress[6] = ESP_NOW_TRACTIVE_ADDRESS;
+    if (esp_wifi_set_mac(WIFI_IF_STA, tractiveAddress) == ESP_OK) {
+      Serial.printf("\twifi set mac [ success ]\n");
+    
+      esp_wifi_set_channel(1, WIFI_SECOND_CHAN_NONE);
+      Serial.print("\tmac: "); Serial.println(WiFi.macAddress());
+      Serial.print("\tchannel: "); Serial.println(WiFi.channel());
+
+      if (esp_now_init() == ESP_OK) {
+        Serial.printf("\tesp-now init [ success ]\n");
+
+        // add peers
+        esp_err_t telemetryResult = esp_now_add_peer(&telemetryInfo);
+
+        if (telemetryResult == ESP_OK) {
+          Serial.printf("\tadd peers [ success ]\n");
+
+          setup.telemetryActive = true;
+        }
+        else {
+          Serial.printf("\tadd peers [ failed ]\n");
+        }
+      }
+
+      else {
+        Serial.printf("\tesp-now init [ failed ]\n");
+      }
     }
-    else
-    {
-      Serial.printf("\ttelemetry connection [ failed ]\n");
+    else {
+      Serial.printf("\twifi set mac [ failed ]\n");
     }
   }
-  else
-  {
-    Serial.printf("\ttelemetry init [ failed ]\n");
+
+  else {
+    Serial.printf("\twifi init [ failed ]\n");
   }
   // -------------------------------------------------------------------------- //
 
   // --------------------- initialize twai controller ------------------------- //
-  Serial.printf("twai:\n");
+  Serial.printf("\ntwai:\n");
 
   // install twai driver
   if (twai_driver_install(&can_general_config, &can_timing_config, &can_filter_config) == ESP_OK)
@@ -236,7 +278,7 @@ void setup()
   Serial.printf("\ntask status:\n");
   Serial.printf("\tio task setup: %s\n", setup.ioActive ? "complete" : "failed");
   Serial.printf("\ttwai task setup: %s\n", setup.twaiActive ? "complete" : "failed");
-  Serial.printf("\ttelemetry task setup: %s\n", setup.i2cActive ? "complete" : "failed");
+  Serial.printf("\ttelemetry task setup: %s\n", setup.telemetryActive ? "complete" : "failed");
 
   // start tasks
   xTaskCreatePinnedToCore(ExecutiveTask, "Exec-Task", TASK_STACK_SIZE, NULL, tskIDLE_PRIORITY, &xHandleExecutive, 0);
@@ -251,7 +293,7 @@ void setup()
     xTaskCreatePinnedToCore(TwaiTask, "Twai-Task", TASK_STACK_SIZE, NULL, 1, &xHandleTwai, 1);
   }
 
-  if (setup.i2cActive)
+  if (setup.telemetryActive)
   {
     xTaskCreate(TelemetryTask, "Telemetry-Task", TASK_STACK_SIZE, NULL, tskIDLE_PRIORITY, &xHandleTelemetryUpdate);
   }
@@ -489,10 +531,16 @@ void TelemetryTask(void *pvParameters)
     // limit task refresh rate
     vTaskDelayUntil(&taskLastWakeTick, xFrequency);
 
-    // write to i2c bus
-    Wire.beginTransmission(TELEMETRY_CORE_I2C_ADDR);
-    Wire.write((uint8_t *)&g_datalogger, sizeof(g_datalogger));
-    Wire.endTransmission();
+    // build message
+    CarData carData = {
+      .executive = MakeExecutiveSnapshot(g_executiveData),
+      .gpio = MakeGpioSnapshot(g_gpioData),
+      .twai = MakeTwaiSnapshot(g_twaiData),
+    };
+
+    // send message
+    const uint8_t telemetryAddress[6] = ESP_NOW_TELEMETRY_ADDRESS;
+    esp_err_t result = esp_now_send(telemetryAddress, (uint8_t *) &carData, sizeof(carData));
 
     // datalogger
     if (g_datalogger->getDebugEnabled())
@@ -551,4 +599,90 @@ void loop()
 {
   // everything is managed by RTOS, so nothing really happens here
   vTaskDelay(1); // prevent watchdog from getting upset
+}
+
+/*
+===============================================================================================
+                                    helpers
+===============================================================================================
+*/
+
+/**
+ * 
+ */
+ExecutiveSnapshotType MakeExecutiveSnapshot(ExecutiveData *data)
+{
+    ExecutiveSnapshotType s{};
+    s.systemState        = data->getSystemState();
+    s.previousSystemState= data->getPreviousSystemState();
+    s.readyToDrive       = data->getReadyToDrive();
+    s.enableInverter     = data->getEnableInverter();
+    s.driveDirection     = data->getDriveDirection();
+    s.driveMode          = data->getDriveMode();
+    s.torqueCommand      = data->getTorqueCommand();
+    s.enableVicore       = data->getEnableVicore();
+    s.velocity           = data->getVelocity();
+    s.coastRegen         = data->getCoastRegen();
+    s.brakeRegen         = data->getBrakeRegen();
+    return s;
+}
+
+/**
+ * 
+ */
+GpioSnapshotType MakeGpioSnapshot(GpioData *data)
+{
+    GpioSnapshotType s{};
+
+    // Faults
+    s.imdFault  = data->getImdFault();
+    s.bmsFault  = data->getBmsFault();
+    s.vicoreFault = data->getVicoreFault();
+
+    // Cooling temperatures
+    s.coolingTempIn  = data->getCoolingTempIn();
+    s.coolingTempOut = data->getCoolingTempOut();
+
+    // Front wheels
+    s.frontWheelsSpeed     = data->getFrontWheelsSpeed();
+    s.frontWheelSpeedCount = data->getFrontWheelSpeedCount();
+    s.frontWheelSpeedTime  = data->getFrontWheelSpeedTime();
+
+    // Back right wheel
+    s.brWheelSpeed     = data->getBrWheelSpeed();
+    s.brWheelSpeedCount= data->getBrWheelSpeedCount();
+    s.brWheelSpeedTime = data->getBrWheelSpeedTime();
+
+    // Back left wheel
+    s.blWheelSpeed     = data->getBlWheelSpeed();
+    s.blWheelSpeedCount= data->getBlWheelSpeedCount();
+    s.blWheelSpeedTime = data->getBlWheelSpeedTime();
+
+    // Inputs
+    s.pedal0     = data->getPedal0();
+    s.pedal1     = data->getPedal1();
+    s.frontBrake = data->getFrontBrake();
+    s.rearBrake  = data->getRearBrake();
+
+    // Outputs
+    s.vicoreEnable               = data->getVicoreEnable();
+    s.brakeLightEnable           = data->getBrakeLightEnable();
+    s.fansEnable                 = data->getFansEnable();
+    s.buzzerEnable               = data->getBuzzerEnable();
+    s.prechargeCompleteLedEnable = data->getprechargeCompleteLedEnable();
+
+    return s;
+}
+
+
+TwaiSnapshotType MakeTwaiSnapshot(TwaiData *data)
+{
+    TwaiSnapshotType s{};
+    s.rinehartRelayWord      = data->getRinehartRelayWord();
+    s.rinehartTractiveWord   = data->getRinehartTractiveWord();
+    s.rinehartBusVoltage     = data->getRinehartBusVoltage();
+    s.bmsPackCurrent         = data->getBmsPackCurrent();
+    s.bmsBusVoltage          = data->getBmsBusVoltage();
+    s.bmsBatteryCharge       = data->getBmsBatteryCharge();
+    return s;
 }

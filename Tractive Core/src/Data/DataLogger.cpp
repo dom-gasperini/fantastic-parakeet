@@ -10,7 +10,7 @@
 ===============================================================================================
 */
 
-#include "DataLogger.h"
+#include "Data/DataLogger.h"
 #include <Arduino.h>
 #include "vector"
 #include "rtc.h"
@@ -106,7 +106,7 @@ void DataLogger::PrintTWAIDebug()
     Serial.print("Rinehart Relay Word: ");
     Serial.println(twaiData->getRinehartRelayWord());
     Serial.print("Rinehart Tractive Word: ");
-    Serial.println(twaiData->getRinehardTractiveWord());
+    Serial.println(twaiData->getRinehartTractiveWord());
     Serial.print("Rinehart Bus Voltage: ");
     Serial.println(twaiData->getRinehartBusVoltage());
     Serial.print("BMS Pack Current: ");
@@ -237,7 +237,7 @@ void DataLogger::PrintScheduler()
     taskRefreshRate.push_back(telemetryTaskCount - telemetryTaskPreviousCount);
 
     // print
-    Serial.printf("uptime: %d | executive:<%d Hz> (%d) | io:<%d Hz> (%d) | twai:<%d Hz> (%d) | telemetry update:<%d Hz> (%d) \r",
+    Serial.printf("uptime: %d | executive: <%d Hz> (%d) | io: <%d Hz> (%d) | twai: <%d Hz> (%d) | telemetry update: <%d Hz> (%d) \r",
                   uptime, taskRefreshRate.at(0), executiveTaskCount, taskRefreshRate.at(1), ioTaskCount,
                   taskRefreshRate.at(2), twaiTaskCount, taskRefreshRate.at(3), telemetryTaskCount);
 

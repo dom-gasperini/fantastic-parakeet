@@ -10,7 +10,7 @@
 ===============================================================================================
 */
 
-#include "ExecutiveData.h"
+#include "Data/ExecutiveData.h"
 
 /*
 ===============================================================================================
@@ -30,6 +30,7 @@ ExecutiveData::ExecutiveData()
     enableInverter = false;
     driveDirection = 0;
     driveMode = ECO;
+    torqueCommand = 0;
     velocity = 0.0f;
     coastRegen = 0.0f;
     brakeRegen = 0.0f;
